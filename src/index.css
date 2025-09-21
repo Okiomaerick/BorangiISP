@@ -1,0 +1,78 @@
+/* Base Styles with Enhanced Contrast */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-dark-primary text-dark-text-primary min-h-screen m-0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Enhanced text contrast */
+  .text-gray-300 {
+    @apply text-opacity-90 text-dark-text-secondary;
+  }
+  
+  .text-gray-400 {
+    @apply text-opacity-80 text-dark-text-muted;
+  }
+  
+  /* Ensure links are visible */
+  a {
+    @apply text-sapphire-500 hover:text-sapphire-400 transition-colors;
+  }
+  
+  /* Form elements */
+  input, textarea, select {
+    @apply text-dark-text-primary placeholder-dark-text-muted bg-dark-surface/50 border border-gray-700 rounded-lg focus:ring-2 focus:ring-sapphire-500 focus:border-transparent;
+  }
+  
+  label {
+    @apply text-gray-200 text-sm font-medium;
+  }
+}
+
+/* Custom animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+/* Animation utilities */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
