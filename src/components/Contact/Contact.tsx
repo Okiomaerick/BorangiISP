@@ -114,28 +114,55 @@ const Contact = () => {
     setIsSubmitting(true);
     
     try {
-      // Here you would typically send the form data to your backend
-      console.log('Form submitted:', formData);
+      // Prepare the data for Formspree
+      const formDataToSend = new FormData();
+      formDataToSend.append('name', formData.name);
+      formDataToSend.append('email', formData.email);
+      formDataToSend.append('area', formData.area);
+      formDataToSend.append('packageType', formData.packageType);
+      formDataToSend.append('packageId', formData.packageId);
+      formDataToSend.append('subject', formData.subject);
+      formDataToSend.append('message', formData.message);
       
-      // Reset form
-      setFormData({
-        name: '',
-        email: '',
-        area: '',
-        packageType: 'pppoe',
-        packageId: '',
-        subject: 'Inquiry about internet packages',
-        message: ''
+      // Submit to Formspree
+      const response = await fetch('https://formspree.io/f/xzzjknjb', {
+        method: 'POST',
+        body: formDataToSend,
+        headers: {
+          'Accept': 'application/json'
+        },
       });
       
-      setSelectedPppoePackage('');
-      setSelectedHotspotPackage('');
-      
-      // Show success message
-      setSubmitStatus({ success: true, message: 'Thank you for your inquiry! We will get back to you soon.' });
+      if (response.ok) {
+        // Reset form
+        setFormData({
+          name: '',
+          email: '',
+          area: '',
+          packageType: 'pppoe',
+          packageId: '',
+          subject: 'Inquiry about internet packages',
+          message: ''
+        });
+        
+        setSelectedPppoePackage('');
+        setSelectedHotspotPackage('');
+        
+        // Show success message
+        setSubmitStatus({ 
+          success: true, 
+          message: 'Thank you for your inquiry! We will get back to you soon.' 
+        });
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to submit form');
+      }
     } catch (error) {
       console.error('Error submitting form:', error);
-      setSubmitStatus({ success: false, message: 'There was an error submitting your form. Please try again.' });
+      setSubmitStatus({ 
+        success: false, 
+        message: 'There was an error submitting your form. Please try again or contact support.'
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -169,7 +196,12 @@ const Contact = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="max-w-4xl mx-auto bg-white/5 backdrop-blur-sm rounded-2xl p-8 md:p-12 border border-white/10 shadow-2xl"
         >
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form 
+            action="https://formspree.io/f/xzzjknjb"
+            method="POST"
+            onSubmit={handleSubmit} 
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
@@ -342,7 +374,7 @@ const Contact = () => {
                 </div>
                 <div>
                   <h4 className="text-gray-300 font-medium mb-1">Our Location</h4>
-                  <p className="text-gray-400">Nakuru, Kenya</p>
+                  <p className="text-gray-400">Nakuru West, Nakuru, Kenya</p>
                 </div>
               </div>
               <div className="flex items-start">

@@ -3,9 +3,12 @@ import { useState, useEffect } from 'react';
 interface VoucherPurchaseModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (phoneNumber: string) => void;
+  onConfirm: (phoneNumber: string, isLoyaltyDiscountApplied?: boolean) => void;
   packageName: string;
   price: string;
+  isCustomVoucher?: boolean;
+  duration?: string;
+  onJoinLoyalty?: () => void;
 }
 
 export default function VoucherPurchaseModal({ 
@@ -13,11 +16,34 @@ export default function VoucherPurchaseModal({
   onClose, 
   onConfirm, 
   packageName, 
-  price 
+  price,
+  isCustomVoucher = false,
+  duration = '',
+  onJoinLoyalty
 }: VoucherPurchaseModalProps) {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [isLoyaltyMember, setIsLoyaltyMember] = useState(false);
+  
+  // Check if user is a loyalty member (in a real app, this would come from auth context or API)
+  useEffect(() => {
+    // For demo purposes, we'll check localStorage
+    // In a real app, this would be a proper auth check
+    const loyaltyStatus = localStorage.getItem('loyaltyStatus') === 'active';
+    setIsLoyaltyMember(loyaltyStatus);
+  }, [isOpen]);
+  
+  // Calculate discount price (10% off for all non-custom vouchers)
+  const calculateDiscountedPrice = (priceStr: string) => {
+    const priceNum = parseFloat(priceStr.replace(/,/g, ''));
+    if (isNaN(priceNum)) return priceStr;
+    return (priceNum * 0.9).toLocaleString('en-US');
+  };
+  
+  // Apply discount to all non-custom vouchers
+  const shouldApplyDiscount = !isCustomVoucher;
+  const discountedPrice = shouldApplyDiscount ? calculateDiscountedPrice(price) : price;
 
   useEffect(() => {
     if (isOpen) {
@@ -42,7 +68,7 @@ export default function VoucherPurchaseModal({
     }
     
     setIsSubmitting(true);
-    onConfirm(phoneNumber);
+    onConfirm(phoneNumber, isLoyaltyMember);
   };
 
   if (!isOpen) return null;
@@ -57,7 +83,7 @@ export default function VoucherPurchaseModal({
         />
 
         {/* Modal content */}
-        <div className="inline-block align-bottom bg-gradient-to-br from-dark-surface-100 to-dark-surface-200 rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div className="inline-block align-bottom bg-gradient-to-br from-dark-surface-100 to-dark-surface-200 rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
           <div className="px-6 py-6 sm:p-8">
             <div className="text-center">
               <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-sapphire-500/20">
@@ -75,11 +101,13 @@ export default function VoucherPurchaseModal({
                   />
                 </svg>
               </div>
-              <h3 className="mt-4 text-lg font-medium text-white">
-                Purchase {packageName} Voucher
+              <h3 className="mt-4 text-xl font-semibold text-white">
+                {isCustomVoucher ? 'Purchase Custom Voucher' : `Purchase ${packageName} Voucher`}
               </h3>
               <p className="mt-2 text-sm text-gray-300">
-                Enter your Safaricom number to receive an M-Pesa payment request
+                {isCustomVoucher 
+                  ? `Enter your Safaricom number to receive an M-Pesa payment request${duration ? ` for your custom ${duration} voucher` : ''}`
+                  : 'Enter your Safaricom number to receive an M-Pesa payment request'}
               </p>
             </div>
 
@@ -100,28 +128,87 @@ export default function VoucherPurchaseModal({
                     placeholder="712345678"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    autoComplete="tel"
-                    autoFocus
                     disabled={isSubmitting}
                   />
                 </div>
-                {error && (
-                  <p className="mt-1 text-sm text-red-400">{error}</p>
-                )}
                 <p className="mt-1 text-xs text-gray-400">
                   Example: 712345678 or 0712345678
                 </p>
+                {error && (
+                  <p className="mt-1 text-sm text-red-400">
+                    {error}
+                  </p>
+                )}
               </div>
 
-              <div className="mt-6 bg-dark-surface-300/50 p-4 rounded-lg">
+              <div className="mt-4 bg-dark-surface-300/50 rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-300">Package:</span>
                   <span className="font-medium text-white">{packageName}</span>
                 </div>
-                <div className="flex justify-between text-sm mt-1">
-                  <span className="text-gray-300">Amount:</span>
-                  <span className="font-bold text-sapphire-400">KSh {price}</span>
+                {isCustomVoucher && duration && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-300">Duration:</span>
+                    <span className="font-medium text-white">{duration}</span>
+                  </div>
+                )}
+                <div className="pt-2 border-t border-gray-700 space-y-2">
+                  <div className="flex justify-between font-medium">
+                    <span>Price:</span>
+                    <span className="text-white">KSh {price}</span>
+                  </div>
+                  {shouldApplyDiscount && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-emerald-400">Discount (10%):</span>
+                      <span className="text-emerald-400">-KSh {(parseFloat(price.replace(/,/g, '')) * 0.1).toLocaleString('en-US')}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between font-medium pt-2 border-t border-gray-700">
+                    <span>Total:</span>
+                    <span className="text-lg text-white">
+                      {shouldApplyDiscount ? (
+                        <>
+                          <span className="line-through text-gray-400 text-sm mr-2">KSh {price}</span>
+                          KSh {discountedPrice}
+                        </>
+                      ) : (
+                        `KSh ${price}`
+                      )}
+                    </span>
+                  </div>
                 </div>
+              </div>
+
+              <div className="pt-2 text-xs text-emerald-400">
+                {shouldApplyDiscount ? (
+                  <p className="flex items-center">
+                    <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    {isLoyaltyMember ? 'Loyalty member discount applied (10% off)' : '10% discount applied to all standard vouchers'}
+                  </p>
+                ) : (
+                  <p>Custom vouchers are not eligible for discounts</p>
+                )}
+                
+                {!isLoyaltyMember && (
+                  <p className="mt-1">
+                    <button 
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onClose();
+                        if (onJoinLoyalty) {
+                          onJoinLoyalty();
+                        }
+                      }}
+                      className="text-sapphire-400 hover:underline focus:outline-none"
+                    >
+                      Join our loyalty program
+                    </button>{' '}
+                    for additional benefits!
+                  </p>
+                )}
               </div>
 
               <div className="mt-6 flex flex-col sm:flex-row-reverse gap-3">

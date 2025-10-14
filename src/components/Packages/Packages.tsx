@@ -1,43 +1,10 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useCallback } from 'react';
 import VoucherPurchaseModal from '../VoucherPurchaseModal/VoucherPurchaseModal';
+import CustomVoucherDialog from '../CustomVoucherDialog/CustomVoucherDialog';
+import LoyaltyEnrollmentModal from '../LoyaltyEnrollmentModal/LoyaltyEnrollmentModal';
 
-// Email validation function
-const isValidEmail = (email: string) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-};
 
-// Handle loyalty program enrollment with email verification
-const handleLoyaltyEnrollment = () => {
-  const email = prompt('Enter the email address associated with your Borangi account:');
-  if (email && isValidEmail(email)) {
-    // Show loading state
-    alert('Verification email sent! Please check your inbox and click the verification link to complete your loyalty program enrollment.');
-    
-    // In production: API call to Borangi backend to verify email exists in customer database
-    // fetch('/api/loyalty/verify-email', { 
-    //   method: 'POST', 
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ email }) 
-    // })
-    // .then(response => response.json())
-    // .then(data => {
-    //   if (data.success) {
-    //     alert('Verification email sent! Please check your inbox.');
-    //   } else {
-    //     alert('This email is not associated with an active Borangi account.');
-    //   }
-    // })
-    // .catch(error => {
-    //   console.error('Error:', error);
-    //   alert('An error occurred. Please try again later.');
-    // });
-  } else {
-    alert('Please enter a valid email address.');
-  }
-};
-
-type PackageType = 'pppoe' | 'hotspot';
 
 interface Package {
   name: string;
@@ -53,13 +20,43 @@ interface Package {
 }
 
 const Packages = () => {
-  const [activeTab, setActiveTab] = useState<PackageType>('pppoe');
+  const [activeTab, setActiveTab] = useState<'pppoe' | 'hotspot'>('hotspot');
   const [showVoucherModal, setShowVoucherModal] = useState(false);
+  const [showCustomVoucherDialog, setShowCustomVoucherDialog] = useState(false);
+  const [showLoyaltyModal, setShowLoyaltyModal] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState<Package | null>(null);
-  
+  const [customVoucherData, setCustomVoucherData] = useState<{ amount: string; duration: string } | null>(null);
+
   const handleVoucherPurchase = useCallback((pkg: Package) => {
-    setSelectedVoucher(pkg);
-    setShowVoucherModal(true);
+    if (pkg.name === 'Custom Voucher') {
+      setShowCustomVoucherDialog(true);
+    } else {
+      setSelectedVoucher(pkg);
+      setShowVoucherModal(true);
+    }
+  }, []);
+
+  const handleCustomVoucherSubmit = useCallback((amount?: string, duration?: string) => {
+    if (amount && duration) {
+      setCustomVoucherData({ amount, duration });
+      setSelectedVoucher({
+        name: `Custom Voucher (${duration})`,
+        price: amount,
+        type: 'voucher',
+        speed: 'Flexible',
+        features: [
+          `Custom amount: KSh ${amount}`,
+          `Validity: ${duration}`,
+          'Instant activation'
+        ],
+        cta: 'Purchase',
+        priceNote: 'one-time',
+        speedDetails: 'Custom speed based on amount',
+        popular: false
+      });
+      setShowVoucherModal(true);
+    }
+    setShowCustomVoucherDialog(false);
   }, []);
 
   const handleVoucherConfirm = useCallback(async (phoneNumber: string) => {
@@ -314,18 +311,41 @@ const Packages = () => {
 
   const item = {
     hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+    show: { opacity: 1, y: 0 }
   };
 
-  return (
-    <>
-      <VoucherPurchaseModal
-        isOpen={showVoucherModal}
-        onClose={() => setShowVoucherModal(false)}
-        onConfirm={handleVoucherConfirm}
-        packageName={selectedVoucher?.name || ''}
-        price={selectedVoucher?.price || ''}
-      />
+// Handle loyalty program enrollment
+const handleLoyaltyEnrollment = () => {
+  setShowLoyaltyModal(true);
+};
+
+return (
+  <>
+    <VoucherPurchaseModal
+      isOpen={showVoucherModal}
+      onClose={() => setShowVoucherModal(false)}
+      onConfirm={handleVoucherConfirm}
+      packageName={selectedVoucher?.name || ''}
+      price={selectedVoucher?.price || ''}
+      isCustomVoucher={selectedVoucher?.name?.startsWith('Custom Voucher')}
+      duration={customVoucherData?.duration}
+      onJoinLoyalty={handleLoyaltyEnrollment}
+    />
+    
+    <CustomVoucherDialog
+      isOpen={showCustomVoucherDialog}
+      onClose={handleCustomVoucherSubmit}
+    />
+    
+    <LoyaltyEnrollmentModal
+      isOpen={showLoyaltyModal}
+      onClose={() => setShowLoyaltyModal(false)}
+      onEnroll={(email) => {
+        console.log('Enrolling email:', email);
+        // In a real app, you would handle the enrollment here
+      }}
+    />
+    
     <section id="packages" className="py-24 bg-gradient-to-b from-dark-primary to-dark-secondary">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -585,27 +605,21 @@ const Packages = () => {
                 </p>
               </div>
               <button
-                onClick={() => {
-                  const amount = prompt('Enter voucher amount (KSh):');
-                  if (amount) {
-                    const duration = prompt('Enter validity duration (e.g., 1 hour, 1 day, 1 week):');
-                    if (duration) {
-                      handlePackageSelect({
-                        name: `Custom Voucher (${duration})`,
-                        price: amount,
-                        type: 'voucher',
-                        speed: 'Flexible',
-                        features: [
-                          `Custom amount: KSh ${amount}`,
-                          `Validity: ${duration}`,
-                          'Instant activation'
-                        ],
-                        cta: 'Purchase',
-                        priceNote: 'one-time'
-                      });
-                    }
-                  }
-                }}
+                onClick={() => handleVoucherPurchase({
+                  name: 'Custom Voucher',
+                  price: 'Custom',
+                  type: 'voucher',
+                  speed: 'Flexible',
+                  features: [
+                    'Custom amount based on your needs',
+                    'Flexible duration',
+                    'Instant activation'
+                  ],
+                  cta: 'Request Voucher',
+                  priceNote: 'custom pricing',
+                  speedDetails: 'Custom speed based on amount',
+                  popular: false
+                })}
                 className="w-full mt-auto bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-2 px-4 rounded-lg font-medium hover:from-emerald-600 hover:to-teal-600 transition-colors"
               >
                 Request Custom Voucher

@@ -25,9 +25,22 @@ const animateValue = (start: number, end: number, duration: number, setValue: (v
 
 const Hero: React.FC = () => {
   return (
-    <section id="home" className="relative overflow-hidden bg-gradient-to-br from-dark-primary via-dark-secondary to-dark-primary pt-32 pb-24 md:pt-40 md:pb-36">
-      {/* Animated gradient background */}
-      <div className="absolute inset-0 overflow-hidden opacity-20">
+    <section 
+      id="home" 
+      className="relative overflow-hidden min-h-screen flex items-center pt-32 pb-24 md:pt-40 md:pb-36"
+      style={{
+        backgroundImage: `url(${attributeImage})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed'
+      }}
+    >
+      {/* Dark overlay - increased opacity to make background less clear */}
+      <div className="absolute inset-0 bg-black/80"></div>
+      
+      {/* Animated gradient accents */}
+      <div className="absolute inset-0 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-sapphire-500/10 via-transparent to-transparent w-full h-full"></div>
         <div className="absolute -top-20 -left-20 w-96 h-96 bg-gradient-to-br from-sapphire-500/20 to-emerald-500/10 rounded-full mix-blend-soft-light filter blur-3xl animate-blob"></div>
         <div className="absolute top-1/3 -right-20 w-96 h-96 bg-gradient-to-br from-gold-500/10 to-sapphire-500/20 rounded-full mix-blend-soft-light filter blur-3xl animate-blob animation-delay-2000"></div>
@@ -60,7 +73,7 @@ const Hero: React.FC = () => {
                 to="contact"
                 smooth={true}
                 duration={500}
-                className="px-8 py-3.5 bg-sapphire-600 hover:bg-sapphire-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center group"
+                className="px-8 py-3.5 bg-sapphire-600 hover:bg-sapphire-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center group animate-blink"
               >
                 <span>Get Started</span>
                 <svg className="w-4 h-4 ml-2.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -71,7 +84,7 @@ const Hero: React.FC = () => {
                 to="packages"
                 smooth={true}
                 duration={500}
-                className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg border border-white/20 transition-all duration-200 flex items-center group"
+                className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg border border-white/20 transition-all duration-200 flex items-center group animate-bounce-top hover:animate-none"
               >
                 <span>View Plans</span>
                 <svg className="w-4 h-4 ml-2.5 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -101,27 +114,7 @@ const Hero: React.FC = () => {
             </div>
           </div>
           
-          <div className="lg:w-1/2 relative mt-16 lg:mt-0" data-aos="fade-left">
-            <div className="relative max-w-lg mx-auto">
-              {/* Glow effect */}
-              <div className="absolute -inset-4 bg-sapphire-500/20 rounded-2xl blur-2xl -z-10"></div>
-              
-              {/* Main illustration */}
-              <div className="relative z-10 bg-gradient-to-br from-dark-surface-200 to-dark-surface-300 p-1 rounded-2xl shadow-2xl border border-dark-surface-200/20 overflow-hidden">
-                <div className="relative w-full h-full">
-                  <img
-                    src={attributeImage}
-                    alt="High-speed internet connectivity"
-                    className="w-full h-auto max-h-[500px] object-cover transform transition-all duration-700 hover:scale-105"
-                  />
-                </div>
-              </div>
-              
-              {/* Floating elements */}
-              <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-gradient-to-br from-sapphire-500/10 to-transparent rounded-full filter blur-xl animate-float"></div>
-              <div className="absolute -top-6 -left-6 w-24 h-24 bg-gradient-to-br from-gold-500/10 to-transparent rounded-full filter blur-xl animate-float animation-delay-2000"></div>
-            </div>
-          </div>
+          {/* Removed the image container as requested */}
         </div>
       </div>
       

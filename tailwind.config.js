@@ -7,6 +7,26 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
+      animation: {
+        'blink': 'blink 0.8s steps(2, start) infinite',
+        'bounce-top': 'bounce-top 0.9s both',
+      },
+      keyframes: {
+        blink: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.6' },
+        },
+        'bounce-top': {
+          '0%': { transform: 'translateY(-45px)', 'animation-timing-function': 'ease-in', opacity: '1' },
+          '24%': { opacity: '1' },
+          '40%': { transform: 'translateY(-24px)', 'animation-timing-function': 'ease-in' },
+          '65%': { transform: 'translateY(-12px)', 'animation-timing-function': 'ease-in' },
+          '82%': { transform: 'translateY(-6px)', 'animation-timing-function': 'ease-in' },
+          '93%': { transform: 'translateY(-4px)', 'animation-timing-function': 'ease-in' },
+          '25%, 55%, 75%, 87%': { transform: 'translateY(0px)', 'animation-timing-function': 'ease-out' },
+          '100%': { transform: 'translateY(0px)', 'animation-timing-function': 'ease-out', opacity: '1' },
+        },
+      },
       colors: {
         // Primary colors
         'primary': {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-scroll';
+import MobileNav from '../MobileNav/MobileNav';
 
 type NavLink = {
   name: string;
@@ -37,14 +38,15 @@ const Navbar = () => {
   }, []);
 
   return (
-    <nav 
-      className={`fixed top-0 left-0 right-0 w-full z-[1000] transition-all duration-300 ${
-        scrolled 
-          ? 'bg-dark-primary/95 backdrop-blur-md shadow-xl py-3 border-b border-dark-surface-200/10' 
-          : 'bg-dark-primary/95 backdrop-blur-md py-3 md:bg-transparent md:py-6 md:backdrop-blur-0'
-      }`}
-      style={{ WebkitTapHighlightColor: 'transparent' }}
-    >
+    <div className="relative z-50">
+      <nav 
+        className={`fixed top-0 left-0 right-0 w-full transition-all duration-300 ${
+          scrolled 
+            ? 'bg-dark-primary/95 backdrop-blur-md shadow-xl py-3 border-b border-dark-surface-200/10' 
+            : 'bg-dark-primary/95 backdrop-blur-md py-3 md:bg-transparent md:py-6 md:backdrop-blur-0'
+        }`}
+        style={{ WebkitTapHighlightColor: 'transparent' }}
+      >
       <div className="container mx-auto px-4">
         <div className="flex items-center">
           <Link 
@@ -65,15 +67,21 @@ const Navbar = () => {
                 to={link.to}
                 spy={true}
                 smooth={true}
-                offset={link.name === 'Contact' ? 0 : -100}
+                offset={-100}
                 duration={500}
-                className={`px-4 py-2 text-sm font-medium rounded-full transition-all cursor-pointer ${
+                className={`relative px-5 py-2.5 text-sm font-medium rounded-full transition-all duration-300 cursor-pointer group overflow-hidden ${
                   link.name === 'Contact'
-                    ? 'bg-gradient-to-r from-sapphire-500 to-emerald-500 text-white hover:shadow-lg hover:shadow-sapphire-500/30 transform hover:-translate-y-0.5'
-                    : 'text-gray-300 hover:text-white hover:bg-dark-surface-200/50'
+                    ? 'bg-gradient-to-r from-sapphire-500 to-emerald-500 text-white hover:shadow-lg hover:shadow-sapphire-500/30 hover:-translate-y-0.5 hover:scale-105'
+                    : 'text-white hover:bg-dark-surface-200/30'
                 }`}
               >
-                {link.name}
+                <span className="relative z-10">{link.name}</span>
+                {/* Animated underline effect for non-contact links */}
+                {link.name !== 'Contact' && (
+                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-sapphire-400 to-emerald-400 transition-all duration-300 group-hover:w-full"></span>
+                )}
+                {/* Hover shine effect */}
+                <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 -skew-x-12 -translate-x-full group-hover:translate-x-full"></span>
               </Link>
             ))}
             </div>
@@ -82,87 +90,52 @@ const Navbar = () => {
           {/* Spacer to balance the flex layout */}
           <div className="hidden md:block flex-shrink-0" style={{ width: '120px' }}></div>
 
-          {/* Mobile menu button */}
+          {/* Mobile menu button - Enhanced for better visibility */}
           <div className="md:hidden ml-auto">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-sapphire-500 focus:ring-offset-2 focus:ring-offset-dark-primary"
+              className="p-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-sapphire-500 focus:ring-offset-2 focus:ring-offset-dark-primary bg-white/10 hover:bg-white/20 transition-all duration-200"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
-              <div className="w-6 h-5 relative">
+              <div className="w-6 h-5 relative flex flex-col justify-between">
                 <span 
-                  className={`block absolute h-0.5 w-6 bg-current transform transition duration-300 ease-in-out ${
-                    mobileMenuOpen ? 'rotate-45 translate-y-2' : '-translate-y-1'
+                  className={`block h-0.5 w-6 bg-white transform transition-all duration-300 ease-in-out ${
+                    mobileMenuOpen ? 'rotate-45 translate-y-2.5' : ''
                   }`}
-                ></span>
+                />
                 <span 
-                  className={`block absolute h-0.5 w-6 bg-current transform transition duration-300 ease-in-out ${
+                  className={`block h-0.5 w-6 bg-white transform transition-opacity duration-300 ease-in-out ${
                     mobileMenuOpen ? 'opacity-0' : 'opacity-100'
                   }`}
-                ></span>
+                />
                 <span 
-                  className={`block absolute h-0.5 w-6 bg-current transform transition duration-300 ease-in-out ${
-                    mobileMenuOpen ? '-rotate-45 -translate-y-2' : 'translate-y-1'
+                  className={`block h-0.5 w-6 bg-white transform transition-all duration-300 ease-in-out ${
+                    mobileMenuOpen ? '-rotate-45 -translate-y-2.5' : ''
                   }`}
-                ></span>
+                />
               </div>
             </button>
           </div>
         </div>
 
-        {/* Mobile menu overlay */}
-        <div 
-          className={`fixed inset-0 bg-black/70 backdrop-blur-sm z-[998] transition-opacity duration-300 md:hidden ${
-            mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
-          onClick={() => setMobileMenuOpen(false)}
-        ></div>
-        
-        {/* Mobile menu */}
-        <div 
-          className={`fixed top-16 left-0 right-0 bg-dark-primary/95 backdrop-blur-lg border-t border-dark-surface-200/10 shadow-2xl z-[999] transform transition-all duration-300 ease-in-out md:hidden ${
-            mobileMenuOpen ? 'translate-y-0' : '-translate-y-full'
-          }`}
-        >
-          <div className="container mx-auto px-4 py-4">
-            <div className="flex flex-col space-y-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  spy={true}
-                  smooth={true}
-                  offset={link.name === 'Contact' ? 0 : -100}
-                  duration={500}
-                  className={`block px-6 py-4 text-lg font-medium rounded-xl transition-all transform hover:scale-[1.02] active:scale-100 ${
-                    link.name === 'Contact'
-                      ? 'bg-gradient-to-r from-sapphire-500 to-emerald-500 text-white text-center font-semibold shadow-lg shadow-sapphire-500/20'
-                      : 'text-gray-200 hover:bg-dark-surface-200/30 active:bg-dark-surface-200/50'
-                  }`}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.name}
-                </Link>
-              ))}
-              
-              {/* Additional mobile-only contact info */}
-              <div className="pt-4 mt-4 border-t border-dark-surface-200/10">
-                <a 
-                  href="tel:+254769702224" 
-                  className="flex items-center justify-center px-6 py-3 bg-sapphire-500/10 text-sapphire-300 rounded-lg hover:bg-sapphire-500/20 transition-colors"
-                >
-                  <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  +254 769 702 224
-                </a>
-              </div>
-            </div>
-          </div>
+
         </div>
-      </div>
-    </nav>
+      </nav>
+      
+      {/* Mobile Navigation */}
+      <MobileNav 
+        isOpen={mobileMenuOpen} 
+        onClose={() => {
+          setMobileMenuOpen(false);
+          // Focus management - return focus to the menu button when menu closes
+          const menuButton = document.querySelector('button[aria-label*="menu"]') as HTMLElement;
+          if (menuButton) menuButton.focus();
+        }}
+        navLinks={navLinks}
+      />
+    </div>
   );
 };
 
